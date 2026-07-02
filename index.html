@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron Expression Builder — Visual Cron Job Generator by Michael Zhang</title>
+<meta name="description" content="Free visual cron expression builder. Generate cron job schedules with an interactive UI, see human-readable descriptions, and get the next 5 run times instantly.">
+<meta name="keywords" content="cron expression, cron builder, cron generator, crontab, cron job, schedule builder, cron syntax">
+<link rel="canonical" href="https://michael-ami-01.github.io/cron-builder/">
+<style>
+:root{--bg:#0d1117;--s:#161b22;--b:#30363d;--t:#e6edf3;--m:#8b949e;--a:#58a6ff;--g:#3fb950;--r:#f85149;--y:#d29922;--p:#bc8cff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+.header{background:var(--s);border-bottom:1px solid var(--b);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.header h1{font-size:1.3rem}.header h1 span{color:var(--a)}
+.nav{display:flex;gap:1rem;font-size:.85rem}.nav a{color:var(--a);text-decoration:none}.nav a:hover{text-decoration:underline}
+.container{max-width:900px;margin:0 auto;padding:1.5rem}
+.ad-slot{background:var(--s);border:1px dashed var(--b);border-radius:8px;padding:1rem;text-align:center;color:var(--m);font-size:.8rem;margin:1.5rem 0;min-height:90px;display:flex;align-items:center;justify-content:center}
+.expression{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;text-align:center}
+.expression .cron{font-family:'SF Mono','Fira Code',monospace;font-size:2rem;color:var(--a);letter-spacing:.15em;margin:.5rem 0}
+.expression .desc{color:var(--g);font-size:1rem;margin-top:.5rem}
+.expression .copy-row{margin-top:1rem;display:flex;justify-content:center;gap:.5rem}
+.btn{padding:.4rem 1rem;border-radius:6px;border:1px solid var(--b);background:var(--s);color:var(--t);cursor:pointer;font-size:.85rem;transition:all .15s}
+.btn:hover{border-color:var(--a);color:var(--a)}
+.btn.active{background:rgba(88,166,255,.15);border-color:var(--a);color:var(--a)}
+.fields{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1.5rem}
+@media(max-width:700px){.fields{grid-template-columns:repeat(3,1fr)}}
+.field{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1rem;text-align:center}
+.field label{display:block;font-size:.75rem;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.field select,.field input[type=text]{width:100%;background:var(--bg);border:1px solid var(--b);border-radius:6px;color:var(--t);padding:.4rem;font-family:monospace;font-size:.9rem;text-align:center}
+.field select:focus,.field input:focus{outline:none;border-color:var(--a)}
+.field .val{font-family:monospace;font-size:1.4rem;color:var(--a);margin:.3rem 0}
+.presets{margin-bottom:1.5rem}
+.presets h3{font-size:.9rem;color:var(--m);margin-bottom:.5rem}
+.preset-grid{display:flex;flex-wrap:wrap;gap:.4rem}
+.preset{padding:.3rem .7rem;border-radius:6px;border:1px solid var(--b);background:var(--s);color:var(--t);cursor:pointer;font-size:.8rem;transition:all .15s}
+.preset:hover{border-color:var(--a);color:var(--a)}
+.next-runs{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1rem;margin-bottom:1.5rem}
+.next-runs h3{font-size:.9rem;color:var(--m);margin-bottom:.5rem}
+.next-runs .run{font-family:monospace;font-size:.85rem;padding:.3rem 0;border-bottom:1px solid var(--b);color:var(--t)}
+.next-runs .run:last-child{border-bottom:none}
+.next-runs .run .idx{color:var(--m);margin-right:.5rem}
+.ref{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1rem;margin-bottom:1.5rem}
+.ref h3{font-size:.9rem;color:var(--m);margin-bottom:.5rem}
+.ref table{width:100%;border-collapse:collapse;font-size:.8rem}
+.ref td,.ref th{padding:.3rem .5rem;border:1px solid var(--b);text-align:left}
+.ref th{background:var(--bg);color:var(--m)}
+.ref code{color:var(--a)}
+.footer{text-align:center;padding:2rem;color:var(--m);font-size:.8rem;border-top:1px solid var(--b);margin-top:2rem}
+.footer a{color:var(--a);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⏰ <span>Cron</span> Builder</h1>
+  <div class="nav">
+    <a href="https://michael-ami-01.github.io/devtools/">DevTools</a>
+    <a href="https://michael-ami-01.github.io/regex-tester/">Regex</a>
+    <a href="https://michael-ami-01.github.io/metatags/">Meta Tags</a>
+    <a href="https://michael-ami-01.github.io/readme-generator/">README</a>
+    <a href="https://michael-ami-01.github.io/">All Tools</a>
+  </div>
+</div>
+<div class="container">
+  <div class="ad-slot" id="ad-top"><!-- ad --></div>
+
+  <div class="expression">
+    <div style="font-size:.8rem;color:var(--m)">Your Cron Expression</div>
+    <div class="cron" id="cron-output">* * * * *</div>
+    <div class="desc" id="cron-desc">Every minute</div>
+    <div class="copy-row">
+      <button class="btn" onclick="copy()">📋 Copy</button>
+      <button class="btn" onclick="copyFull()">📋 Copy with command</button>
+    </div>
+  </div>
+
+  <div class="presets">
+    <h3>⚡ Quick Presets</h3>
+    <div class="preset-grid">
+      <button class="preset" onclick="setExpr('* * * * *')">Every minute</button>
+      <button class="preset" onclick="setExpr('*/5 * * * *')">Every 5 min</button>
+      <button class="preset" onclick="setExpr('*/15 * * * *')">Every 15 min</button>
+      <button class="preset" onclick="setExpr('0 * * * *')">Every hour</button>
+      <button class="preset" onclick="setExpr('0 */6 * * *')">Every 6 hours</button>
+      <button class="preset" onclick="setExpr('0 0 * * *')">Daily midnight</button>
+      <button class="preset" onclick="setExpr('0 9 * * *')">Daily 9 AM</button>
+      <button class="preset" onclick="setExpr('0 9 * * 1-5')">Weekdays 9 AM</button>
+      <button class="preset" onclick="setExpr('0 0 * * 0')">Weekly Sunday</button>
+      <button class="preset" onclick="setExpr('0 0 1 * *')">Monthly 1st</button>
+      <button class="preset" onclick="setExpr('0 0 1 1 *')">Yearly Jan 1</button>
+      <button class="preset" onclick="setExpr('30 2 * * *')">Daily 2:30 AM</button>
+    </div>
+  </div>
+
+  <div class="fields" id="fields">
+    <div class="field">
+      <label>Minute</label>
+      <div class="val" id="val-min">*</div>
+      <select id="min-type" onchange="update()">
+        <option value="*">Every</option>
+        <option value="specific">Specific</option>
+        <option value="range">Range</option>
+        <option value="step">Step</option>
+      </select>
+      <div id="min-opts" style="margin-top:.4rem"></div>
+    </div>
+    <div class="field">
+      <label>Hour</label>
+      <div class="val" id="val-hour">*</div>
+      <select id="hour-type" onchange="update()">
+        <option value="*">Every</option>
+        <option value="specific">Specific</option>
+        <option value="range">Range</option>
+        <option value="step">Step</option>
+      </select>
+      <div id="hour-opts" style="margin-top:.4rem"></div>
+    </div>
+    <div class="field">
+      <label>Day (Month)</label>
+      <div class="val" id="val-dom">*</div>
+      <select id="dom-type" onchange="update()">
+        <option value="*">Every</option>
+        <option value="specific">Specific</option>
+        <option value="range">Range</option>
+        <option value="step">Step</option>
+      </select>
+      <div id="dom-opts" style="margin-top:.4rem"></div>
+    </div>
+    <div class="field">
+      <label>Month</label>
+      <div class="val" id="val-month">*</div>
+      <select id="month-type" onchange="update()">
+        <option value="*">Every</option>
+        <option value="specific">Specific</option>
+        <option value="range">Range</option>
+      </select>
+      <div id="month-opts" style="margin-top:.4rem"></div>
+    </div>
+    <div class="field">
+      <label>Day (Week)</label>
+      <div class="val" id="val-dow">*</div>
+      <select id="dow-type" onchange="update()">
+        <option value="*">Every</option>
+        <option value="specific">Specific</option>
+        <option value="range">Range</option>
+      </select>
+      <div id="dow-opts" style="margin-top:.4rem"></div>
+    </div>
+  </div>
+
+  <div class="next-runs">
+    <h3>📅 Next 5 Run Times</h3>
+    <div id="next-runs"></div>
+  </div>
+
+  <div class="ref">
+    <h3>📖 Cron Syntax Reference</h3>
+    <table>
+      <tr><th>Field</th><th>Values</th><th>Special</th></tr>
+      <tr><td>Minute</td><td><code>0-59</code></td><td><code>* , - /</code></td></tr>
+      <tr><td>Hour</td><td><code>0-23</code></td><td><code>* , - /</code></td></tr>
+      <tr><td>Day of Month</td><td><code>1-31</code></td><td><code>* , - /</code></td></tr>
+      <tr><td>Month</td><td><code>1-12</code> or <code>JAN-DEC</code></td><td><code>* , -</code></td></tr>
+      <tr><td>Day of Week</td><td><code>0-6</code> (Sun=0) or <code>SUN-SAT</code></td><td><code>* , -</code></td></tr>
+    </table>
+    <div style="margin-top:.5rem;font-size:.8rem;color:var(--m)">
+      <code>*</code> = any &nbsp; <code>,</code> = list &nbsp; <code>-</code> = range &nbsp; <code>/</code> = step
+    </div>
+  </div>
+
+  <div class="ad-slot" id="ad-bottom"><!-- ad --></div>
+</div>
+<div class="footer">
+  Built by <a href="https://github.com/mzio">Michael Zhang</a> ·
+  <a href="https://michael-ami-01.github.io/">All Dev Tools</a> ·
+  <a href="https://michael-ami-01.github.io/devtools/">DevTools Suite</a> ·
+  <a href="https://michael-ami-01.github.io/regex-tester/">Regex Tester</a> ·
+  <a href="https://michael-ami-01.github.io/metatags/">Meta Tags</a>
+</div>
+<script>
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function makeInput(id,min,max,def){return `<input type="text" id="${id}" value="${def}" placeholder="${min}-${max}" oninput="update()" style="margin-top:.3rem">`;}
+function makeStepInput(id,max,defStep){return `<input type="text" id="${id}" value="${defStep}" placeholder="step" oninput="update()" style="margin-top:.3rem">`;}
+
+function update(){
+  const fields=['min','hour','dom','month','dow'];
+  const maxes=[[0,59],[0,23],[1,31],[1,12],[0,6]];
+  const parts=[];
+
+  fields.forEach((f,i)=>{
+    const type=document.getElementById(f+'-type').value;
+    const opts=document.getElementById(f+'-opts');
+    let val='*';
+
+    if(type==='*'){opts.innerHTML='';val='*';}
+    else if(type==='specific'){
+      if(!opts.querySelector('#'+f+'-val'))opts.innerHTML=makeInput(f+'-val',maxes[i][0],maxes[i][1],maxes[i][0]);
+      val=document.getElementById(f+'-val').value||'*';
+    }
+    else if(type==='range'){
+      if(!opts.querySelector('#'+f+'-from'))opts.innerHTML=makeInput(f+'-from',maxes[i][0],maxes[i][1],maxes[i][0])+'<span style="color:var(--m);font-size:.7rem">to</span>'+makeInput(f+'-to',maxes[i][0],maxes[i][1],maxes[i][1]);
+      const from=document.getElementById(f+'-from').value;
+      const to=document.getElementById(f+'-to').value;
+      val=from+'-'+to;
+    }
+    else if(type==='step'){
+      if(!opts.querySelector('#'+f+'-step'))opts.innerHTML=makeStepInput(f+'-step',maxes[i][1],5);
+      val='*/'+document.getElementById(f+'-step').value;
+    }
+    document.getElementById('val-'+f.replace('min','min').replace('hour','hour').replace('dom','dom').replace('month','month').replace('dow','dow')).textContent=val;
+    parts.push(val);
+  });
+
+  // Fix val IDs
+  document.getElementById('val-min').textContent=parts[0];
+  document.getElementById('val-hour').textContent=parts[1];
+  document.getElementById('val-dom').textContent=parts[2];
+  document.getElementById('val-month').textContent=parts[3];
+  document.getElementById('val-dow').textContent=parts[4];
+
+  const expr=parts.join(' ');
+  document.getElementById('cron-output').textContent=expr;
+  document.getElementById('cron-desc').textContent=describe(parts);
+  calcNext(parts);
+}
+
+function describe(p){
+  const[min,hour,dom,month,dow]=p;
+  let parts=[];
+  if(min==='*'&&hour==='*')parts.push('Every minute');
+  else if(min.startsWith('*/')&&hour==='*')parts.push('Every '+min.slice(2)+' minutes');
+  else if(hour.startsWith('*/')&&min==='0')parts.push('Every '+hour.slice(2)+' hours');
+  else if(hour.startsWith('*/'))parts.push('Every '+hour.slice(2)+' hours at minute '+min);
+  else if(min!=='*'&&hour!=='*'){
+    const h=parseInt(hour);const m=parseInt(min);
+    if(!isNaN(h)&&!isNaN(m)){const ampm=h>=12?'PM':'AM';const h12=h%12||12;parts.push('At '+h12+':'+(m<10?'0':'')+m+' '+ampm);}
+    else parts.push('At '+hour+':'+min);
+  }
+  else if(min!=='*')parts.push('At minute '+min);
+  else if(hour!=='*')parts.push('At hour '+hour);
+
+  if(dom!=='*'&&dom.includes('-'))parts.push('on days '+dom+' of month');
+  else if(dom!=='*')parts.push('on day '+dom+' of month');
+
+  if(month!=='*')parts.push('in month '+month);
+
+  if(dow!=='*'&&dow.includes('-')){const[a,b]=dow.split('-');parts.push('on '+dayName(a)+'-'+dayName(b));}
+  else if(dow!=='*'){
+    const ds=dow.split(',').map(d=>dayName(d)).join(', ');
+    parts.push('on '+ds);
+  }
+
+  return parts.join(', ')||'Every minute';
+}
+
+function dayName(d){const n=parseInt(d);return isNaN(n)?d:DAYS[n]||d;}
+
+function calcNext(p){
+  const el=document.getElementById('next-runs');
+  try{
+    const[minP,hourP,domP,monthP,dowP]=p;
+    const now=new Date();
+    const runs=[];
+    let d=new Date(now);
+
+    for(let i=0;i<1000&&runs.length<5;i++){
+      d=new Date(d.getTime()+60000);
+      if(!matchField(d.getMinutes(),minP,0,59))continue;
+      if(!matchField(d.getHours(),hourP,0,23))continue;
+      if(!matchField(d.getDate(),domP,1,31))continue;
+      if(!matchField(d.getMonth()+1,monthP,1,12))continue;
+      if(!matchField(d.getDay(),dowP,0,6))continue;
+      runs.push(d);
+    }
+
+    if(runs.length===0){el.innerHTML='<div class="run" style="color:var(--m)">No runs found in next ~16 hours</div>';return;}
+
+    el.innerHTML=runs.map((r,i)=>{
+      const opts={weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:true};
+      return `<div class="run"><span class="idx">${i+1}.</span>${r.toLocaleDateString('en-US',opts)}, ${r.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})}</div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div class="run" style="color:var(--r)">Could not calculate</div>';}
+}
+
+function matchField(val,pattern,min,max){
+  if(pattern==='*')return true;
+  if(pattern.startsWith('*/')){const step=parseInt(pattern.slice(2));return step>0&&val%step===0;}
+  if(pattern.includes('-')){const[a,b]=pattern.split('-').map(Number);return val>=a&&val<=b;}
+  if(pattern.includes(',')){return pattern.split(',').map(Number).includes(val);}
+  return parseInt(pattern)===val;
+}
+
+function setExpr(expr){
+  const parts=expr.split(' ');
+  const fields=['min','hour','dom','month','dow'];
+  parts.forEach((p,i)=>{
+    const sel=document.getElementById(fields[i]+'-type');
+    const opts=document.getElementById(fields[i]+'-opts');
+    if(p==='*'){sel.value='*';opts.innerHTML='';}
+    else if(p.startsWith('*/')){sel.value='step';opts.innerHTML='';update();document.getElementById(fields[i]+'-step').value=p.slice(2);}
+    else if(p.includes('-')){sel.value='range';opts.innerHTML='';update();const[a,b]=p.split('-');document.getElementById(fields[i]+'-from').value=a;document.getElementById(fields[i]+'-to').value=b;}
+    else{sel.value='specific';opts.innerHTML='';update();document.getElementById(fields[i]+'-val').value=p;}
+  });
+  update();
+}
+
+function copy(){navigator.clipboard.writeText(document.getElementById('cron-output').textContent);document.querySelector('.copy-row .btn').textContent='✅ Copied!';;setTimeout(()=>document.querySelector('.copy-row .btn').textContent='📋 Copy',1500);}
+function copyFull(){const expr=document.getElementById('cron-output').textContent;navigator.clipboard.writeText(expr+' /path/to/command');}
+
+update();
+</script>
+</body>
+</html>
